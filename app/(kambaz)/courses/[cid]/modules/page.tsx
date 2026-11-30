@@ -22,7 +22,7 @@ export default function Modules() {
       <ul id="wd-modules" className="m-0 list-none p-0">
         {modules.map((module) => (
           <Module key={module._id} module={module}>
-            {module.lessons?.map((lesson) => (
+            {module.lessons?.map((lesson: any) => (
               <Lesson key={lesson._id} title={lesson.name} />
             ))}
           </Module>
