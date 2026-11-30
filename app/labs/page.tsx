@@ -14,6 +14,11 @@ export default function Labs() {
           https://github.com/Sarthak-45/webdev-server
         </Link>
       </p>
+      <p>
+        <Link href="https://webdev-server-i4y1.onrender.com" id="wd-render-server">
+          https://webdev-server-i4y1.onrender.com
+        </Link>
+      </p>
       <ul>
         <li>
           <Link href="/labs/lab1">Lab 1: HTML Examples</Link>
