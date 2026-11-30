@@ -2,23 +2,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import usersJson from "../../database/users.json";
 import { useAccountContext } from "../AccountContext";
+import * as client from "../client";
 export default function Signin() {
   const { setCurrentUser } = useAccountContext();
   const [credentials, setCredentials] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
   const router = useRouter();
-  const signin = () => {
-    const user = usersJson.find(
-      (u) =>
-        u.username === credentials.username &&
-        u.password === credentials.password,
-    );
-    if (user) {
+  const signin = async () => {
+    setError("");
+    try {
+      const user = await client.signin(credentials);
+      if (!user) return;
       setCurrentUser(user);
       router.push("/account/profile");
-    } else {
+    } catch {
       setError("Invalid username or password.");
     }
   };
@@ -30,20 +28,16 @@ export default function Signin() {
         placeholder="username"
         className="wd-username mb-2 block rounded border px-3 py-1.5"
         value={credentials.username}
-        onChange={(e) =>
-          setCredentials({ ...credentials, username: e.target.value })
-        }
-      />{" "}
+        onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
+      />
       <br />
       <input
         placeholder="password"
         type="password"
         className="wd-password mb-2 block rounded border px-3 py-1.5"
         value={credentials.password}
-        onChange={(e) =>
-          setCredentials({ ...credentials, password: e.target.value })
-        }
-      />{" "}
+        onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
+      />
       <br />
       <button
         type="button"
@@ -52,12 +46,9 @@ export default function Signin() {
         className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
       >
         Sign in
-      </button>{" "}
-      <br />
-      <br />
-      <Link href="/account/signup" id="wd-signup-link">
-        Sign up
-      </Link>
+      </button>
+      <br /><br />
+      <Link href="/account/signup" id="wd-signup-link">Sign up</Link>
     </div>
   );
 }

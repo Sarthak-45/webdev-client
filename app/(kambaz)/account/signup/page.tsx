@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAccountContext, type User } from "../AccountContext";
+import { useAccountContext } from "../AccountContext";
+import * as client from "../client";
 export default function Signup() {
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
@@ -15,27 +16,20 @@ export default function Signup() {
     role: "STUDENT",
   });
   const [error, setError] = useState("");
-  const signup = () => {
+  const signup = async () => {
+    setError("");
     if (form.password !== form.verify) {
       setError("Passwords do not match.");
       return;
     }
-    const newUser: User = {
-      _id: crypto.randomUUID(),
-      id: Date.now(),
-      username: form.username,
-      password: form.password,
-      firstName: form.firstName,
-      lastName: form.lastName,
-      email: form.email,
-      loginId: form.username,
-      section: "S101",
-      role: form.role as User["role"],
-      lastActivity: new Date().toISOString().split("T")[0],
-      totalActivity: "00:00:00",
-    };
-    setCurrentUser(newUser);
-    router.push("/account/profile");
+    try {
+      const { verify: _, ...userPayload } = form;
+      const current = await client.signup(userPayload);
+      setCurrentUser(current);
+      router.push("/account/profile");
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? "Sign up failed.");
+    }
   };
   const inp = "mb-2 block rounded border border-neutral-300 px-3 py-1.5";
   return (
@@ -57,8 +51,7 @@ export default function Signup() {
       <button type="button" onClick={signup} className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white">
         Sign up
       </button>
-      <br />
-      <br />
+      <br /><br />
       <a href="/account/signin">Sign in</a>
     </div>
   );

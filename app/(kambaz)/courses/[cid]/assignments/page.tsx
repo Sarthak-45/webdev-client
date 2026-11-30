@@ -1,13 +1,20 @@
 "use client";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaPlus, FaMagnifyingGlass } from "react-icons/fa6";
 import AssignmentItem from "./AssignmentItem";
-import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import { findAssignmentsForCourse } from "../../client";
 export default function Assignments() {
   const { cid } = useParams();
-  const assignments = useAssignmentsStore((state) => state.assignments);
-  const addAssignment = useAssignmentsStore((state) => state.addAssignment);
-  const courseAssignments = assignments.filter((a) => a.course === cid);
+  const [assignments, setAssignments] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!cid) return;
+    findAssignmentsForCourse(String(cid))
+      .then(setAssignments)
+      .catch(() => setAssignments([]));
+  }, [cid]);
+
   return (
     <div id="wd-assignments">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -31,7 +38,6 @@ export default function Assignments() {
             id="wd-add-assignment"
             type="button"
             className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-            onClick={() => addAssignment(String(cid))}
           >
             <FaPlus /> Assignment
           </button>
@@ -50,7 +56,7 @@ export default function Assignments() {
         </button>
       </h3>
       <ul id="wd-assignment-list" className="m-0 list-none p-0">
-        {courseAssignments.map((assignment) => (
+        {assignments.map((assignment) => (
           <AssignmentItem
             key={assignment._id}
             cid={String(cid)}
