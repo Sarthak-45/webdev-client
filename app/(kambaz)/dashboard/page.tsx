@@ -1,83 +1,52 @@
 "use client";
 import { useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
-import * as client from "../courses/client";
+import { emptyCourse, useCoursesStore, type Course } from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
-
-type Course = {
-  _id: string;
-  name: string;
-  number: string;
-  startDate: string;
-  endDate: string;
-  department: string;
-  credits: number;
-  description: string;
-  image: string;
-  term: string;
-};
-const emptyCourse: Course = {
-  _id: "0",
-  name: "New Course",
-  number: "New Number",
-  startDate: "2023-09-10",
-  endDate: "2023-12-15",
-  department: "D123",
-  credits: 4,
-  description: "New Description",
-  image: "/images/reactjs.jpg",
-  term: "Spring 2023",
-};
+import * as client from "../courses/client";
 
 export default function Dashboard() {
-  const { currentUser } = useAccountContext();
-  const [courses, setCourses] = useState<Course[]>([]);
+  const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const [course, setCourse] = useState<Course>(emptyCourse);
+  const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
+  const { currentUser } = useAccountContext();
 
-  const loadCourses = async () => {
-    try {
-      if (currentUser) {
-        const data = await client.findMyCourses();
-        setCourses(data);
-      } else {
-        const data = await client.fetchAllCourses();
-        setCourses(data);
-      }
-    } catch {
-      setCourses([]);
+  const reload = async () => {
+    const all = await client.fetchAllCourses();
+    setCourses(all);
+    if (currentUser) {
+      const mine = await client.findMyCourses();
+      setEnrolledIds(mine.map((item: Course) => item._id));
+    } else {
+      setEnrolledIds([]);
     }
   };
 
   useEffect(() => {
-    loadCourses();
+    reload();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
 
   const onAddCourse = async () => {
     try {
-      const newCourse = await client.createCourse(course);
-      setCourses([...courses, newCourse]);
-    } catch {
-      /* server may be down */
-    }
+      await client.createCourse(course);
+      await reload();
+    } catch { /* server may be down */ }
   };
 
   const onUpdateCourse = async () => {
     try {
-      const saved = await client.updateCourse(course);
-      setCourses(courses.map((c) => (c._id === saved._id ? saved : c)));
-    } catch {
-      /* server may be down */
-    }
+      await client.updateCourse(course);
+      await reload();
+    } catch { /* server may be down */ }
   };
 
   const onDeleteCourse = async (courseId: string) => {
     try {
       await client.deleteCourse(courseId);
-      setCourses(courses.filter((c) => c._id !== courseId));
-    } catch {
-      /* server may be down */
-    }
+      await reload();
+    } catch { /* server may be down */ }
   };
 
   return (
@@ -131,9 +100,7 @@ export default function Dashboard() {
         id="wd-course-start-date"
       />
       <hr />
-      <h2 id="wd-dashboard-published">
-        Published Courses ({courses.length})
-      </h2>
+      <h2 id="wd-dashboard-published">Published Courses ({courses.length})</h2>
       <hr />
       <div
         id="wd-dashboard-courses"
@@ -143,6 +110,8 @@ export default function Dashboard() {
           <CourseCard
             key={c._id}
             course={c}
+            enrolledIds={enrolledIds}
+            onChange={reload}
             onEdit={() => setCourse(c)}
             onDelete={() => onDeleteCourse(c._id)}
           />

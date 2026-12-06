@@ -1,24 +1,35 @@
 import Link from "next/link";
 import Image from "next/image";
 import { type Course } from "../store/coursesStore";
-import { useEnrollmentsStore } from "../store/enrollmentsStore";
 import { useAccountContext } from "../account/AccountContext";
+import * as client from "../courses/client";
 export default function CourseCard({
   course,
+  enrolledIds,
+  onChange,
   onEdit,
   onDelete,
 }: {
   course: Course;
+  enrolledIds: string[];
+  onChange: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
   const { currentUser } = useAccountContext();
-  const enrolled = currentUser
-    ? enrollments.some((e) => e.user === currentUser._id && e.course === course._id)
-    : false;
+  const enrolled = enrolledIds.includes(course._id);
+
+  const handleEnroll = async (event: React.MouseEvent) => {
+    event.preventDefault();
+    if (!currentUser) return;
+    if (enrolled) {
+      await client.unenrollFromCourse(currentUser._id, course._id);
+    } else {
+      await client.enrollIntoCourse(currentUser._id, course._id);
+    }
+    onChange();
+  };
+
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
       <Link
@@ -52,14 +63,7 @@ export default function CourseCard({
               className={`ms-2 inline-flex items-center justify-center rounded px-3 py-1.5 text-sm font-medium ${
                 enrolled ? "bg-red-100 text-red-700" : "bg-green-600 text-white"
               }`}
-              onClick={(event) => {
-                event.preventDefault();
-                if (enrolled) {
-                  unenroll(currentUser._id, course._id);
-                } else {
-                  enroll(currentUser._id, course._id);
-                }
-              }}
+              onClick={handleEnroll}
             >
               {enrolled ? "Unenroll" : "Enroll"}
             </button>
@@ -68,10 +72,7 @@ export default function CourseCard({
             type="button"
             id="wd-edit-course-click"
             className="ms-2 inline-flex items-center justify-center rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
-            onClick={(event) => {
-              event.preventDefault();
-              onEdit();
-            }}
+            onClick={(e) => { e.preventDefault(); onEdit(); }}
           >
             Edit
           </button>
@@ -79,10 +80,7 @@ export default function CourseCard({
             type="button"
             id="wd-delete-course-click"
             className="ms-2 inline-flex items-center justify-center rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-            onClick={(event) => {
-              event.preventDefault();
-              onDelete();
-            }}
+            onClick={(e) => { e.preventDefault(); onDelete(); }}
           >
             Delete
           </button>
