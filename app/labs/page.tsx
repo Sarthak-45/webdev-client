@@ -15,8 +15,8 @@ export default function Labs() {
         </Link>
       </p>
       <p>
-        <Link href="https://webdev-server-i4y1.onrender.com" id="wd-render-server">
-          https://webdev-server-i4y1.onrender.com
+        <Link href="https://webdev-server-1-21o7.onrender.com" id="wd-render-server">
+          https://webdev-server-1-21o7.onrender.com
         </Link>
       </p>
       <ul>
@@ -34,6 +34,9 @@ export default function Labs() {
         </li>
         <li>
           <Link href="/labs/lab5" id="wd-lab5-link">Lab 5: Express REST APIs</Link>
+        </li>
+        <li>
+          <Link href="/labs/lab6" id="wd-lab6-link">Lab 6: MongoDB</Link>
         </li>
         <li>
           <Link href="/" id="wd-kambaz-link">Kambaz</Link>
